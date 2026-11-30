@@ -1,0 +1,32 @@
+sudo nano /etc/dnf/dnf.conf
+tambahin ini di bawah [main]
+defaultyes=True
+keepcache=True
+
+sudo dnf update -y
+
+sudo dnf install --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm
+
+sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+
+sudo dnf group upgrade multimedia
+
+sudo dnf group upgrade core
+
+fwupdmgr refresh --force
+fwupdmgr get-devices
+fwupdmgr get-updates
+fwupdmgr update
+
+sudo dnf install fuse-libs
+
+flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+sudo firewall-cmd --permanent --add-port=53317/tcp
+localsend
+
+sudo firewall-cmd --permanent --add-port=59100/tcp
+audiorelay
+
+sudo firewall-cmd --reload
