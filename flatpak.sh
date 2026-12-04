@@ -17,6 +17,7 @@ APPS=(
     "org.localsend.localsend_app|flathub"
     "org.rncbc.qpwgraph|flathub"
     "org.videolan.VLC|flathub"
+    "com.heroicgameslauncher.hgl|flathub"
 )
 
 for APP in "${APPS[@]}"; do

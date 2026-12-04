@@ -56,3 +56,19 @@ sudo ufw allow 59100/tcp
 
 sudo ufw enable
 sudo ufw reload
+
+sudo apt install linux-headers-amd64
+
+sudo dpkg --add-architecture i386
+
+sudo apt install nvidia-kernel-dkms nvidia-driver
+
+sudo dkms status 'nvidia*'
+
+wget https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb
+
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+
+sudo apt update -y && sudo apt upgrade -y
+
+sudo apt install cuda-toolkit -y
