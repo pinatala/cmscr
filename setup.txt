@@ -40,8 +40,19 @@ sudo systemctl daemon-reload
 
 sudo systemctl start systemd-zram-setup@zram0.service
 
-sudo apt install ffmpeg flatpak fastfetch btop -y
+sudo apt install ffmpeg flatpak fastfetch btop ufw -y
 
 sudo apt purge firefox-esr libreoffice* konqueror dragonplayer juk gimp -y
 
 sudo apt autoremove -y
+
+sudo ufw default deny incoming
+
+sudo ufw default allow outgoing
+
+sudo ufw allow 53317/tcp
+
+sudo ufw allow 59100/tcp
+
+sudo ufw enable
+sudo ufw reload
