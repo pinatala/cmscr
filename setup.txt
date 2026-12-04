@@ -1,32 +1,47 @@
-sudo nano /etc/dnf/dnf.conf
-tambahin ini di bawah [main]
-defaultyes=True
-keepcache=True
+sudo truncate -s 0 /etc/apt/sources.list.d/debian.sources
 
-sudo dnf update -y
+sudo tee /etc/apt/sources.list.d/debian.sources << 'EOF'
+Types: deb deb-src
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
-sudo dnf install --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm
+Types: deb deb-src
+URIs: http://deb.debian.org/debian-security
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
 
-sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+sudo apt update -y && sudo apt upgrade -y
 
-sudo dnf group upgrade multimedia
+jika boot dan nouveau error
 
-sudo dnf group upgrade core
+printf "blacklist nouveau\noptions nouveau modeset=0\ninstall nouveau /bin/true\n" | sudo tee /etc/modprobe.d/blacklist-nouveau.conf
 
-fwupdmgr refresh --force
-fwupdmgr get-devices
-fwupdmgr get-updates
-fwupdmgr update
+sudo update-initramfs -u && sudo update-grub
 
-sudo dnf install fuse-libs
+sudo apt install systemd-zram-generator -y
 
-flatpak remote-add --if-not-exists flatpark https://dl.flatpark.org/flatpark.flatpakrepo
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo tee /etc/systemd/zram-generator.conf << 'EOF'
+[zram0]
+# Kalau RAM lu 8GB, zram-size = 4096 (50%)
+# Kalau RAM lu 16GB, zram-size = 8192 (50%)
+# Kalau RAM lu 32GB, zram-size = 8192 (25% aja cukup)
 
-sudo firewall-cmd --permanent --add-port=53317/tcp
-localsend
+zram-size = ram / 2
+compression-algorithm = zstd
+swap-priority = 100
+fs-type = swap
+EOF
 
-sudo firewall-cmd --permanent --add-port=59100/tcp
-audiorelay
+sudo systemctl daemon-reload
 
-sudo firewall-cmd --reload
+sudo systemctl start systemd-zram-setup@zram0.service
+
+sudo apt install ffmpeg flatpak fastfetch btop -y
+
+sudo apt purge firefox-esr libreoffice* konqueror dragonplayer juk gimp -y
+
+sudo apt autoremove -y
